@@ -85,7 +85,7 @@
         <item name="boxBackgroundColor">@color/blanco</item>
     </style>
 
-    <style name="Clara.Etiqueta">
+    <style name="Clara.Etiqueta" parent="">
         <item name="android:textSize">13sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/gris</item>
