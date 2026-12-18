@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="72dp"
+            android:layout_marginTop="12dp"
+            android:adjustViewBounds="true"
+            android:contentDescription="CLARA"
+            android:scaleType="fitCenter"
+            android:src="@drawable/logo_clara" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="20dp"
+            android:gravity="center"
+            android:text="Toma de inventarios"
+            android:textColor="@color/negro"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtEnCurso"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/banda"
+            android:padding="12dp"
+            android:textColor="@color/verde_oscuro"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnContinuar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Continuar toma en curso"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnNueva"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Nueva toma de inventario" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnHistorial"
+            style="@style/Clara.BotonContorno"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Inventarios grabados" />
+
+        <TextView
+            style="@style/Clara.Etiqueta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="4dp"
+            android:text="Listas" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPresentaciones"
+            style="@style/Clara.BotonContorno"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Presentaciones" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBodegas"
+            style="@style/Clara.BotonContorno"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Bodegas" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnUsuarios"
+            style="@style/Clara.BotonContorno"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Usuarios" />
+
+        <TextView
+            style="@style/Clara.Etiqueta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="4dp"
+            android:text="Herramientas" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRespaldos"
+            style="@style/Clara.BotonContorno"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Respaldos" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnEscaner"
+            style="@style/Clara.BotonContorno"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Configurar escáner Zebra" />
+
+        <TextView
+            android:id="@+id/txtVersion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:textColor="@color/gris"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paleta tomada del logo y la pantalla de referencia de CLARA -->
+    <color name="verde">#0D6648</color>
+    <color name="verde_oscuro">#0A4F38</color>
+    <color name="verde_claro">#E6F2EC</color>
+    <color name="fondo">#F2F2F6</color>
+    <color name="blanco">#FFFFFF</color>
+    <color name="negro">#1B1B1F</color>
+    <color name="gris">#6B6B73</color>
+    <color name="borde">#D5D5DC</color>
+    <color name="exito">#1E8E3E</color>
+    <color name="error">#C62828</color>
+    <color name="alerta">#E0A100</color>
+    <color name="ic_launcher_background">#FFFFFF</color>
+</resources>
