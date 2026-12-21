@@ -1,5 +1,6 @@
 package com.clara.inventario;
 
+import com.clara.inventario.ui.BaseActivity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -19,7 +20,7 @@ import com.clara.inventario.util.DateUtil;
 import com.clara.inventario.util.Respaldo;
 
 /** Pantalla de inicio. */
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends BaseActivity {
 
     private Repo repo;
     private Button btnContinuar;
@@ -47,6 +48,8 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnPresentaciones).setOnClickListener(v -> catalogo(DbHelper.CAT_PRESENTACION));
         findViewById(R.id.btnBodegas).setOnClickListener(v -> catalogo(DbHelper.CAT_BODEGA));
         findViewById(R.id.btnUsuarios).setOnClickListener(v -> catalogo(DbHelper.CAT_USUARIO));
+        findViewById(R.id.btnBarras).setOnClickListener(v ->
+                startActivity(new Intent(this, BarrasActivity.class)));
         findViewById(R.id.btnRespaldos).setOnClickListener(v ->
                 startActivity(new Intent(this, RespaldosActivity.class)));
         findViewById(R.id.btnEscaner).setOnClickListener(v -> {

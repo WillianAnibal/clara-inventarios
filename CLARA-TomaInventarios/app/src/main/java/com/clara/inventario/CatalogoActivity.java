@@ -1,5 +1,6 @@
 package com.clara.inventario;
 
+import com.clara.inventario.ui.BaseActivity;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputFilter;
@@ -12,7 +13,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** Mantenimiento de listas: agregar, modificar y eliminar presentaciones, bodegas o usuarios. */
-public class CatalogoActivity extends AppCompatActivity {
+public class CatalogoActivity extends BaseActivity {
 
     public static final String EXTRA_TIPO = "tipo";
 

@@ -9,11 +9,12 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class DbHelper extends SQLiteOpenHelper {
 
     public static final String NOMBRE = "clara_inventario.db";
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
 
     public static final String T_CATALOGO = "catalogo";
     public static final String T_SESION = "sesion";
     public static final String T_ITEM = "item";
+    public static final String T_BARRA = "barra";
 
     public static final String CAT_PRESENTACION = "PRESENTACION";
     public static final String CAT_BODEGA = "BODEGA";
@@ -82,6 +83,7 @@ public class DbHelper extends SQLiteOpenHelper {
                 + "modificado INTEGER NOT NULL)");
         db.execSQL("CREATE INDEX ix_item_clave ON " + T_ITEM + "(sesion_id, codigo, lote, vencimiento)");
         db.execSQL("CREATE INDEX ix_item_codigo ON " + T_ITEM + "(codigo)");
+        crearTablaBarras(db);
 
         sembrar(db, CAT_PRESENTACION, new String[]{
                 "4 TABS.", "6 TABS.", "AMPOLLA", "BANDEJA", "BOLSA", "BOTE", "BOTELLA", "BURBUJA",
@@ -108,8 +110,25 @@ public class DbHelper extends SQLiteOpenHelper {
         }
     }
 
+    /** Base de códigos de barra (se alimenta del Excel de Google Drive). */
+    private static void crearTablaBarras(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + T_BARRA + " ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                + "art_codigo TEXT NOT NULL DEFAULT '',"
+                + "art_descripcion TEXT NOT NULL DEFAULT '',"
+                + "pre_codigo TEXT NOT NULL DEFAULT '',"
+                + "pre_descripcion TEXT NOT NULL DEFAULT '',"
+                + "codigobarras TEXT NOT NULL DEFAULT '',"
+                + "codigobarrasalt TEXT NOT NULL DEFAULT '',"
+                + "cb_norm TEXT NOT NULL DEFAULT '',"
+                + "cb_alt_norm TEXT NOT NULL DEFAULT '')");
+        db.execSQL("CREATE INDEX IF NOT EXISTS ix_barra_cb ON " + T_BARRA + "(cb_norm)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS ix_barra_alt ON " + T_BARRA + "(cb_alt_norm)");
+    }
+
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Versión 1: sin migraciones. Nunca se borran datos automáticamente.
+        // Sólo se agregan tablas; nunca se borran datos automáticamente.
+        if (oldVersion < 2) crearTablaBarras(db);
     }
 }

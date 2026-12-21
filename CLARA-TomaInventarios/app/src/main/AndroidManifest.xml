@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- La app funciona totalmente sin conexión (no usa servidores ni la nube).
+    <!-- La toma de inventario funciona totalmente sin conexión.
+         Internet sólo se usa al presionar ACTUALIZAR en "Códigos de barra" (descarga de Google Drive).
          El envío por Gmail/WhatsApp lo hacen esas aplicaciones. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
@@ -20,6 +22,7 @@
     </queries>
 
     <application
+        android:usesCleartextTraffic="false"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
@@ -72,6 +75,12 @@
             android:name=".RespaldosActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".BarrasActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
 
         <activity
             android:name=".CamaraActivity"

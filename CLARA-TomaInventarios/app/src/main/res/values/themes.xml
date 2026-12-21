@@ -29,13 +29,22 @@
     </style>
 
     <style name="Clara.DialogoBoton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
-        <item name="android:textSize">18sp</item>
+        <item name="android:textSize">16sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:minHeight">56dp</item>
+        <item name="android:minHeight">52dp</item>
         <item name="android:textColor">@color/verde</item>
     </style>
 
     <style name="Clara.Boton" parent="Widget.MaterialComponents.Button">
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">none</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">10sp</item>
+        <item name="autoSizeMaxTextSize">16sp</item>
+        <item name="autoSizeStepGranularity">1sp</item>
         <item name="android:minHeight">@dimen/boton_alto</item>
         <item name="android:textSize">@dimen/texto_boton</item>
         <item name="android:textStyle">bold</item>
@@ -48,6 +57,15 @@
     </style>
 
     <style name="Clara.BotonContorno" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">none</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">10sp</item>
+        <item name="autoSizeMaxTextSize">16sp</item>
+        <item name="autoSizeStepGranularity">1sp</item>
         <item name="android:minHeight">@dimen/boton_alto</item>
         <item name="android:textSize">@dimen/texto_boton</item>
         <item name="android:textStyle">bold</item>

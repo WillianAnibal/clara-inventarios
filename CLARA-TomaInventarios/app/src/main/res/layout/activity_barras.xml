@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/txtEstadoBase"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/banda"
+            android:padding="12dp"
+            android:textColor="@color/verde_oscuro"
+            android:textSize="15sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnActualizar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Actualizar desde Google Drive" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="Necesita Internet sólo al actualizar. Después todo funciona sin conexión."
+            android:textColor="@color/gris"
+            android:textSize="13sp" />
+
+        <TextView
+            style="@style/Clara.Etiqueta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Enlace del archivo en Google Drive" />
+
+        <TextView
+            android:id="@+id/txtEnlace"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/tarjeta"
+            android:padding="12dp"
+            android:textColor="@color/negro"
+            android:textIsSelectable="true"
+            android:textSize="13sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnEnlace"
+            style="@style/Clara.BotonContorno"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Cambiar enlace" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnArchivo"
+            style="@style/Clara.BotonContorno"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Cargar desde archivo Excel" />
+
+        <TextView
+            style="@style/Clara.Etiqueta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Probar un código de barras" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:hint="Escanee o escriba un código">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtPrueba"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textSize="@dimen/texto_campo" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            android:id="@+id/txtPrueba"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/negro"
+            android:textSize="15sp" />
+    </LinearLayout>
+</ScrollView>

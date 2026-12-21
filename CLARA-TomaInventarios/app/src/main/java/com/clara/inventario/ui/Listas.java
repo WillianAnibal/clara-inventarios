@@ -28,27 +28,19 @@ public final class Listas {
         }
     }
 
-    /** Conecta el campo con la lista filtrable. Muestra toda la lista al tocarlo. */
+    /** Conecta el campo con la lista filtrable. Al tocarlo se muestra toda la lista (ver {@link CampoLista}). */
     public static void configurar(AutoCompleteTextView campo, List<String> valores) {
         campo.setAdapter(new FiltroAdapter(campo.getContext(), valores));
         campo.setThreshold(1);
         campo.setFilters(new InputFilter[]{new InputFilter.AllCaps()});
-        campo.setOnClickListener(v -> mostrar(campo));
-        campo.setOnFocusChangeListener((v, tieneFoco) -> { if (tieneFoco) mostrar(campo); });
     }
 
     public static void mostrar(AutoCompleteTextView campo) {
-        if (campo.getAdapter() == null || campo.getWindowToken() == null) return;
-        // Al tocar el campo se muestra todo si está vacío, o lo que coincida con lo escrito
-        campo.post(() -> {
-            try {
-                if (campo.getText().length() == 0) {
-                    ((FiltroAdapter) campo.getAdapter()).getFilter().filter(null, c -> campo.showDropDown());
-                } else {
-                    ((FiltroAdapter) campo.getAdapter()).getFilter().filter(campo.getText(), c -> campo.showDropDown());
-                }
-            } catch (Exception ignorado) { }
-        });
+        if (campo instanceof CampoLista) {
+            ((CampoLista) campo).desplegar();
+        } else if (campo.getAdapter() != null && campo.getWindowToken() != null) {
+            campo.post(campo::showDropDown);
+        }
     }
 
     /**

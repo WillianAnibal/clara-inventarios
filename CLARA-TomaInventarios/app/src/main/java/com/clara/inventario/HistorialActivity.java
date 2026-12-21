@@ -1,5 +1,6 @@
 package com.clara.inventario;
 
+import com.clara.inventario.ui.BaseActivity;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.Intent;
@@ -11,7 +12,6 @@ import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** Inventarios grabados: ver, volver a enviar, guardar de nuevo en el teléfono, continuar o reabrir. */
-public class HistorialActivity extends AppCompatActivity {
+public class HistorialActivity extends BaseActivity {
 
     private Repo repo;
     private FilaAdapter<Sesion> adapter;

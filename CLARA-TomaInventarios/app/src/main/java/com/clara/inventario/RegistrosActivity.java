@@ -1,5 +1,6 @@
 package com.clara.inventario;
 
+import com.clara.inventario.ui.BaseActivity;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -9,7 +10,6 @@ import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -20,6 +20,7 @@ import com.clara.inventario.db.Sesion;
 import com.clara.inventario.ui.Aviso;
 import com.clara.inventario.ui.FilaAdapter;
 import com.clara.inventario.ui.Listas;
+import com.clara.inventario.ui.SelectorFecha;
 import com.clara.inventario.util.DateUtil;
 import com.clara.inventario.util.QrData;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
@@ -30,7 +31,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** Registros de una toma: buscar, corregir y eliminar (sólo si la toma está abierta). */
-public class RegistrosActivity extends AppCompatActivity {
+public class RegistrosActivity extends BaseActivity {
 
     public static final String EXTRA_SESION = "sesion_id";
 
@@ -147,6 +148,10 @@ public class RegistrosActivity extends AppCompatActivity {
         lote.setText(i.lote);
         venc.setText(i.vencimiento);
         cant.setText(Item.formatoCantidad(i.cantidad));
+        venc.setOnClickListener(x -> SelectorFecha.mostrar(this, venc.getText().toString(), f -> {
+            venc.setText(f);
+            tilVenc.setError(null);
+        }));
 
         AlertDialog d = new AlertDialog.Builder(this)
                 .setTitle("Corregir registro")
@@ -166,7 +171,7 @@ public class RegistrosActivity extends AppCompatActivity {
                 if (c == null || c <= 0) { tilCant.setError("Cantidad mayor que cero"); return; }
                 String l = lote.getText().toString().trim().toUpperCase(Locale.ROOT);
                 Listas.validar(this, repo, DbHelper.CAT_PRESENTACION, pres.getText().toString(), p -> {
-                    Item otro = repo.duplicado(sesionId, i.codigo, l, f, i.id);
+                    Item otro = repo.duplicado(sesionId, i.codigo, i.descripcion, l, f, i.id);
                     if (otro != null) {
                         Aviso.alerta(this);
                         new AlertDialog.Builder(this)

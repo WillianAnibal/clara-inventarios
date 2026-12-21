@@ -1,8 +1,10 @@
 package com.clara.inventario;
 
+import com.clara.inventario.ui.BaseActivity;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Rect;
 import android.media.Image;
 import android.os.Bundle;
 import android.util.Size;
@@ -13,13 +15,15 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.OptIn;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.camera.core.Camera;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ExperimentalGetImage;
 import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.ImageProxy;
 import androidx.camera.core.Preview;
+import androidx.camera.core.resolutionselector.AspectRatioStrategy;
+import androidx.camera.core.resolutionselector.ResolutionSelector;
+import androidx.camera.core.resolutionselector.ResolutionStrategy;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
 import androidx.core.content.ContextCompat;
@@ -46,7 +50,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *  - Modo QR: respaldo del escáner físico.
  *  - Modo OCR: lee el texto impreso de la etiqueta (lote / vencimiento).
  */
-public class CamaraActivity extends AppCompatActivity {
+public class CamaraActivity extends BaseActivity {
 
     public static final String EXTRA_MODO = "modo";
     public static final String EXTRA_TEXTO = "texto";
@@ -63,6 +67,9 @@ public class CamaraActivity extends AppCompatActivity {
     private TextRecognizer lectorTexto;
     private final AtomicBoolean terminado = new AtomicBoolean(false);
     private volatile String ultimoTexto = "";
+    /** Posición del recuadro verde y tamaño de la vista previa (para leer sólo lo que está dentro). */
+    private volatile Rect rectMarco = null;
+    private volatile int vistaAncho = 0, vistaAlto = 0;
 
     private final ActivityResultLauncher<String> permiso =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), ok -> {
@@ -88,7 +95,7 @@ public class CamaraActivity extends AppCompatActivity {
         View marco = findViewById(R.id.marco);
 
         if (MODO_OCR.equals(modo)) {
-            instr.setText("Apunte al texto de la etiqueta (lote / vencimiento) y presione CAPTURAR");
+            instr.setText("Coloque SÓLO el lote o la fecha dentro del recuadro verde y presione CAPTURAR");
             btnCapturar.setVisibility(View.VISIBLE);
             txtLeido.setVisibility(View.VISIBLE);
             marco.getLayoutParams().height = (int) (160 * getResources().getDisplayMetrics().density);
@@ -101,6 +108,12 @@ public class CamaraActivity extends AppCompatActivity {
                     .setBarcodeFormats(Barcode.FORMAT_QR_CODE, Barcode.FORMAT_DATA_MATRIX)
                     .build());
         }
+
+        marco.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            rectMarco = new Rect(l, t, r, b);
+            vistaAncho = vista.getWidth();
+            vistaAlto = vista.getHeight();
+        });
 
         btnCapturar.setOnClickListener(v -> {
             String t = ultimoTexto;
@@ -133,11 +146,17 @@ public class CamaraActivity extends AppCompatActivity {
         futuro.addListener(() -> {
             try {
                 ProcessCameraProvider proveedor = futuro.get();
-                Preview preview = new Preview.Builder().build();
+                // Misma proporción (16:9) en la vista previa y en el análisis para que el
+                // recuadro verde coincida con la zona que se lee
+                ResolutionSelector selector = new ResolutionSelector.Builder()
+                        .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
+                        .setResolutionStrategy(new ResolutionStrategy(new Size(1280, 720),
+                                ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
+                        .build();
+                Preview preview = new Preview.Builder().setResolutionSelector(selector).build();
                 preview.setSurfaceProvider(vista.getSurfaceProvider());
-                @SuppressWarnings("deprecation")
                 ImageAnalysis analisis = new ImageAnalysis.Builder()
-                        .setTargetResolution(new Size(1280, 720))
+                        .setResolutionSelector(selector)
                         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                         .build();
                 analisis.setAnalyzer(hilo, this::analizar);
@@ -157,7 +176,10 @@ public class CamaraActivity extends AppCompatActivity {
             proxy.close();
             return;
         }
-        InputImage entrada = InputImage.fromMediaImage(img, proxy.getImageInfo().getRotationDegrees());
+        int rot = proxy.getImageInfo().getRotationDegrees();
+        InputImage entrada = InputImage.fromMediaImage(img, rot);
+        final int imgAncho = (rot == 90 || rot == 270) ? proxy.getHeight() : proxy.getWidth();
+        final int imgAlto = (rot == 90 || rot == 270) ? proxy.getWidth() : proxy.getHeight();
         if (lectorQr != null) {
             lectorQr.process(entrada)
                     .addOnSuccessListener(lista -> {
@@ -173,13 +195,40 @@ public class CamaraActivity extends AppCompatActivity {
         } else if (lectorTexto != null) {
             lectorTexto.process(entrada)
                     .addOnSuccessListener((Text texto) -> {
-                        ultimoTexto = texto.getText();
+                        ultimoTexto = textoDentroDelMarco(texto, imgAncho, imgAlto);
                         txtLeido.setText(ultimoTexto.isEmpty() ? "…" : ultimoTexto);
                     })
                     .addOnCompleteListener(t -> proxy.close());
         } else {
             proxy.close();
         }
+    }
+
+    /**
+     * Devuelve sólo las líneas de texto cuyo centro queda dentro del recuadro verde.
+     * La vista previa usa "llenar y centrar", por eso se calcula la escala y el desplazamiento.
+     */
+    private String textoDentroDelMarco(Text texto, int imgAncho, int imgAlto) {
+        Rect m = rectMarco;
+        int vw = vistaAncho, vh = vistaAlto;
+        if (m == null || vw == 0 || vh == 0 || imgAncho == 0 || imgAlto == 0) return texto.getText();
+        float escala = Math.max((float) vw / imgAncho, (float) vh / imgAlto);
+        float dx = (vw - imgAncho * escala) / 2f;
+        float dy = (vh - imgAlto * escala) / 2f;
+        StringBuilder sb = new StringBuilder();
+        for (Text.TextBlock bloque : texto.getTextBlocks()) {
+            for (Text.Line linea : bloque.getLines()) {
+                Rect r = linea.getBoundingBox();
+                if (r == null) continue;
+                float cx = r.exactCenterX() * escala + dx;
+                float cy = r.exactCenterY() * escala + dy;
+                if (m.contains((int) cx, (int) cy)) {
+                    if (sb.length() > 0) sb.append('\n');
+                    sb.append(linea.getText());
+                }
+            }
+        }
+        return sb.toString();
     }
 
     private void devolver(String texto) {

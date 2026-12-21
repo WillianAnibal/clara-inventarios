@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="boton_alto">64dp</dimen>
+    <dimen name="boton_alto">56dp</dimen>
     <dimen name="margen">16dp</dimen>
-    <dimen name="texto_boton">18sp</dimen>
-    <dimen name="texto_campo">18sp</dimen>
+    <dimen name="texto_boton">16sp</dimen>
+    <dimen name="texto_campo">16sp</dimen>
 </resources>

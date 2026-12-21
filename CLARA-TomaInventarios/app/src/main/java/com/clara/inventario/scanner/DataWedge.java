@@ -51,6 +51,16 @@ public final class DataWedge {
         bProps.putString("decoder_qrcode", "true");
         bProps.putString("decoder_datamatrix", "true");
         bProps.putString("decoder_code128", "true");
+        // Códigos de barra de productos (modo BARRA)
+        bProps.putString("decoder_ean13", "true");
+        bProps.putString("decoder_ean8", "true");
+        bProps.putString("decoder_upca", "true");
+        bProps.putString("decoder_upce0", "true");
+        bProps.putString("decoder_code39", "true");
+        bProps.putString("decoder_i2of5", "true");
+        // Enviar el código completo (con dígito verificador y el sistema numérico de UPC-A)
+        bProps.putString("decoder_upca_report_check_digit", "true");
+        bProps.putString("decoder_upca_preamble", "1");
         barcode.putBundle("PARAM_LIST", bProps);
         plugins.add(barcode);
 

@@ -220,13 +220,21 @@ public class Repo {
         return out;
     }
 
-    /** Busca una línea con la misma combinación código + lote + vencimiento (excluyendo un id). */
-    public Item duplicado(long sesionId, String codigo, String lote, String vencimiento, long excluirId) {
-        try (Cursor c = db().rawQuery("SELECT " + ITEM_COLS + " FROM item WHERE sesion_id=? AND codigo=? COLLATE NOCASE "
+    /**
+     * Busca una línea con la misma combinación código + lote + vencimiento (excluyendo un id).
+     * Si el producto no tiene código (QR sin código), se compara por descripción.
+     */
+    public Item duplicado(long sesionId, String codigo, String descripcion, String lote, String vencimiento, long excluirId) {
+        String c = codigo == null ? "" : codigo.trim();
+        String campo = c.isEmpty() ? "descripcion" : "codigo";
+        String valor = c.isEmpty() ? (descripcion == null ? "" : descripcion.trim()) : c;
+        if (valor.isEmpty()) return null;
+        try (Cursor cur = db().rawQuery("SELECT " + ITEM_COLS + " FROM item WHERE sesion_id=? AND " + campo + "=? COLLATE NOCASE "
+                        + (c.isEmpty() ? "AND codigo='' " : "")
                         + "AND lote=? COLLATE NOCASE AND vencimiento=? AND id<>? LIMIT 1",
-                new String[]{String.valueOf(sesionId), codigo.trim(), lote.trim(), vencimiento.trim(),
+                new String[]{String.valueOf(sesionId), valor, lote.trim(), vencimiento.trim(),
                         String.valueOf(excluirId)})) {
-            return c.moveToFirst() ? leerItem(c) : null;
+            return cur.moveToFirst() ? leerItem(cur) : null;
         }
     }
 

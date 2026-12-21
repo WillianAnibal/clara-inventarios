@@ -25,7 +25,6 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -38,7 +37,10 @@ import com.clara.inventario.export.Compartir;
 import com.clara.inventario.export.Exportador;
 import com.clara.inventario.export.Reporte;
 import com.clara.inventario.scanner.DataWedge;
+import com.clara.inventario.barras.BaseBarras;
 import com.clara.inventario.ui.Aviso;
+import com.clara.inventario.ui.BaseActivity;
+import com.clara.inventario.ui.SelectorFecha;
 import com.clara.inventario.ui.Listas;
 import com.clara.inventario.util.DateUtil;
 import com.clara.inventario.util.QrData;
@@ -55,7 +57,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Pantalla principal de la toma: escanear → presentación → cantidad → guardar → siguiente. */
-public class InventarioActivity extends AppCompatActivity {
+public class InventarioActivity extends BaseActivity {
 
     public static final String EXTRA_SESION = "sesion_id";
     private static final String K_QR = "qr_actual";
@@ -77,7 +79,9 @@ public class InventarioActivity extends AppCompatActivity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable estadoNormal = () -> estado(null, 0);
 
-    private ActivityResultLauncher<Intent> lanzarCamaraQr, lanzarOcrLote, lanzarOcrVence;
+    private ActivityResultLauncher<Intent> lanzarOcrLote, lanzarOcrVence;
+    /** Código de barras con el que se cargó el producto en pantalla (modo BARRA). */
+    private String barraActual = null;
 
     private final BroadcastReceiver receptor = new BroadcastReceiver() {
         @Override
@@ -135,6 +139,15 @@ public class InventarioActivity extends AppCompatActivity {
                 tilCodigo.setError(null);
             }
         });
+        // Después del lote ("Siguiente" en el teclado) se abre el selector de fecha
+        edtLote.setOnEditorActionListener((v, actionId, ev) -> {
+            if (actionId == EditorInfo.IME_ACTION_NEXT || actionId == EditorInfo.IME_ACTION_DONE) {
+                teclado(edtLote, false);
+                edtVencimiento.performClick();
+                return true;
+            }
+            return false;
+        });
         edtCantidad.setOnEditorActionListener((v, actionId, ev) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) { guardar(); return true; }
             return false;
@@ -145,12 +158,29 @@ public class InventarioActivity extends AppCompatActivity {
             limpiar();
             estado(null, 0);
         });
-        findViewById(R.id.btnEscanear).setOnClickListener(v -> DataWedge.gatilloSuave(this));
-        findViewById(R.id.btnCamara).setOnClickListener(v -> {
-            Intent i = new Intent(this, CamaraActivity.class);
-            i.putExtra(CamaraActivity.EXTRA_MODO, CamaraActivity.MODO_QR);
-            lanzarCamaraQr.launch(i);
+        findViewById(R.id.btnEscanear).setOnClickListener(v -> {
+            estado("Escanee el código QR de la etiqueta", 0);
+            DataWedge.gatilloSuave(this);
         });
+        findViewById(R.id.btnBarra).setOnClickListener(v -> {
+            if (BaseBarras.cantidad(this) == 0) {
+                avisoBaseVacia();
+                return;
+            }
+            estado("Escanee el CÓDIGO DE BARRAS del producto", 0);
+            DataWedge.gatilloSuave(this);
+        });
+        // Vencimiento: al tocar el campo se abre el selector de fecha (rodillos)
+        edtVencimiento.setOnClickListener(v -> SelectorFecha.mostrar(this, edtVencimiento.getText().toString(), f -> {
+            edtVencimiento.setText(f);
+            tilVencimiento.setError(null);
+            if (edtPresentacion.getText().toString().trim().isEmpty()) {
+                edtPresentacion.requestFocus();
+            } else {
+                edtCantidad.requestFocus();
+                teclado(edtCantidad, true);
+            }
+        }));
         findViewById(R.id.btnManual).setOnClickListener(v -> ingresoManual());
         btnRegistros.setOnClickListener(v -> {
             Intent i = new Intent(this, RegistrosActivity.class);
@@ -162,12 +192,6 @@ public class InventarioActivity extends AppCompatActivity {
         tilLote.setEndIconOnClickListener(v -> abrirOcr(lanzarOcrLote));
         tilVencimiento.setEndIconOnClickListener(v -> abrirOcr(lanzarOcrVence));
 
-        lanzarCamaraQr = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), r -> {
-            if (r.getResultCode() == RESULT_OK && r.getData() != null) {
-                String t = r.getData().getStringExtra(CamaraActivity.EXTRA_TEXTO);
-                if (t != null) procesarLectura(t);
-            }
-        });
         lanzarOcrLote = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), r -> {
             if (r.getResultCode() == RESULT_OK && r.getData() != null) {
                 elegirLote(r.getData().getStringExtra(CamaraActivity.EXTRA_TEXTO));
@@ -189,7 +213,7 @@ public class InventarioActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (actual != null && !edtCantidad.getText().toString().trim().isEmpty()) {
+                if (!edtCodigo.getText().toString().trim().isEmpty() && !edtCantidad.getText().toString().trim().isEmpty()) {
                     new AlertDialog.Builder(InventarioActivity.this)
                             .setTitle("Producto sin guardar")
                             .setMessage("Hay un producto en pantalla que no se ha guardado. ¿Desea salir? La toma queda abierta y puede continuarla después.")
@@ -300,6 +324,10 @@ public class InventarioActivity extends AppCompatActivity {
             Toast.makeText(this, "Primero responda la pregunta en pantalla", Toast.LENGTH_SHORT).show();
             return;
         }
+        if (!QrParser.pareceQr(datos)) {
+            procesarBarra(datos.trim());
+            return;
+        }
         final QrData d;
         try {
             d = QrParser.parse(datos);
@@ -314,24 +342,96 @@ public class InventarioActivity extends AppCompatActivity {
             return;
         }
 
-        boolean hayPendiente = !edtCodigo.getText().toString().trim().isEmpty()
+        siNoHayPendiente(() -> cargar(d));
+    }
+
+    /** Si hay un producto con cantidad sin guardar, pregunta antes de reemplazarlo. */
+    private void siNoHayPendiente(Runnable continuar) {
+        boolean hayPendiente = (!edtCodigo.getText().toString().trim().isEmpty()
+                || !edtDescripcion.getText().toString().trim().isEmpty())
                 && !edtCantidad.getText().toString().trim().isEmpty();
-        if (hayPendiente) {
-            Aviso.alerta(this);
+        if (!hayPendiente) {
+            continuar.run();
+            return;
+        }
+        Aviso.alerta(this);
+        dialogo = new AlertDialog.Builder(this)
+                .setTitle("Producto sin guardar")
+                .setMessage("El producto " + edtCodigo.getText() + " aún no se ha guardado.\n\n¿Descartarlo y cargar el nuevo código leído?")
+                .setPositiveButton("Sí, cargar el nuevo", (x, w) -> continuar.run())
+                .setNegativeButton("No", null)
+                .show();
+    }
+
+    // ------------------------------------------------------------------ Modo BARRA
+
+    private void avisoBaseVacia() {
+        Aviso.error(this);
+        dialogo = new AlertDialog.Builder(this)
+                .setTitle("Base de códigos de barra vacía")
+                .setMessage("Aún no se ha cargado la base de códigos de barra.\n\nEn la pantalla de inicio entre a "
+                        + "CÓDIGOS DE BARRA y presione ACTUALIZAR (necesita Internet sólo esa vez).")
+                .setPositiveButton("Aceptar", null)
+                .show();
+    }
+
+    /** Lectura de un código de barras: busca el producto en la base guardada en el teléfono. */
+    private void procesarBarra(String barra) {
+        if (barra.isEmpty()) return;
+        if (BaseBarras.cantidad(this) == 0) {
+            avisoBaseVacia();
+            return;
+        }
+        List<BaseBarras.Producto> encontrados = BaseBarras.buscar(this, barra);
+        if (encontrados.isEmpty()) {
+            Aviso.error(this);
+            estado("Código de barras no encontrado", 2);
             dialogo = new AlertDialog.Builder(this)
-                    .setTitle("Producto sin guardar")
-                    .setMessage("El producto " + edtCodigo.getText() + " aún no se ha guardado.\n\n¿Descartarlo y cargar el nuevo código leído?")
-                    .setPositiveButton("Sí, cargar el nuevo", (x, w) -> cargar(d))
-                    .setNegativeButton("No", null)
+                    .setTitle("Código no encontrado")
+                    .setMessage("El código de barras " + barra + " no está en la base.\n\nPuede llenar todos los datos a mano.")
+                    .setPositiveButton("Llenar a mano", (x, w) -> siNoHayPendiente(() -> {
+                        limpiar();
+                        barraActual = barra;
+                        edtCodigo.requestFocus();
+                        teclado(edtCodigo, true);
+                        estado("Ingrese los datos del producto a mano", 0);
+                    }))
+                    .setNegativeButton("Cancelar", null)
                     .show();
             return;
         }
-        cargar(d);
+        if (encontrados.size() == 1) {
+            siNoHayPendiente(() -> cargarProducto(encontrados.get(0), barra));
+            return;
+        }
+        String[] opciones = new String[encontrados.size()];
+        for (int i = 0; i < opciones.length; i++) opciones[i] = encontrados.get(i).toString();
+        Aviso.alerta(this);
+        dialogo = new AlertDialog.Builder(this)
+                .setTitle("Elija el producto / presentación")
+                .setItems(opciones, (x, w) -> siNoHayPendiente(() -> cargarProducto(encontrados.get(w), barra)))
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    private void cargarProducto(BaseBarras.Producto p, String barra) {
+        limpiar();
+        barraActual = barra;
+        edtCodigo.setText(p.artCodigo);
+        edtDescripcion.setText(p.artDescripcion);
+        if (p.preDescripcion != null && !p.preDescripcion.isEmpty()) {
+            edtPresentacion.setText(p.preDescripcion.trim().toUpperCase(Locale.ROOT), false);
+            edtPresentacion.dismissDropDown();
+        }
+        Aviso.ok(this);
+        estado("Encontrado: " + p.artCodigo + " · Ingrese lote, vencimiento y cantidad", 0);
+        edtLote.requestFocus();
+        teclado(edtLote, true);
     }
 
     private void cargar(QrData d) {
         String venc = d.vencimiento;
-        Item dup = d.vencimientoValido ? repo.duplicado(sesionId, d.codigo, d.lote, venc, -1) : null;
+        Item dup = d.vencimientoValido ? repo.duplicado(sesionId, d.codigo, d.descripcion, d.lote, venc, -1) : null;
         if (dup != null) {
             limpiar();
             manejarDuplicado(dup, null);
@@ -346,11 +446,12 @@ public class InventarioActivity extends AppCompatActivity {
         if (!d.vencimientoValido) {
             tilVencimiento.setError("Fecha no válida, corrija (dd/mm/aaaa)");
         }
-        String pres = repo.ultimaPresentacion(d.codigo);
+        String pres = d.codigo.isEmpty() ? null : repo.ultimaPresentacion(d.codigo);
         if (pres != null) edtPresentacion.setText(pres, false);
 
         Aviso.ok(this);
-        estado("Leído: " + d.codigo + " · Ingrese " + (pres == null ? "presentación y " : "") + "cantidad", 0);
+        estado("Leído: " + (d.codigo.isEmpty() ? "QR sin código" : d.codigo) + " · Ingrese "
+                + (pres == null ? "presentación y " : "") + "cantidad", d.codigo.isEmpty() ? 3 : 0);
         if (pres == null) {
             edtPresentacion.requestFocus();
             Listas.mostrar(edtPresentacion);
@@ -441,6 +542,10 @@ public class InventarioActivity extends AppCompatActivity {
     // ------------------------------------------------------------------ Guardar
 
     private void guardar() {
+        guardar(false);
+    }
+
+    private void guardar(boolean sinCodigoConfirmado) {
         tilCodigo.setError(null);
         tilVencimiento.setError(null);
         tilPresentacion.setError(null);
@@ -452,16 +557,16 @@ public class InventarioActivity extends AppCompatActivity {
         String presTxt = edtPresentacion.getText().toString().trim();
         Double cantidad = numero(edtCantidad.getText().toString());
 
-        if (codigo.isEmpty()) {
-            tilCodigo.setError("Escanee el QR o ingrese el código");
+        if (codigo.isEmpty() && edtDescripcion.getText().toString().trim().isEmpty()) {
+            tilCodigo.setError("Escanee el QR / barra o ingrese el código");
             Aviso.error(this);
             estado("Falta el código del producto", 2);
             return;
         }
         String venc = DateUtil.normalizar(vencTxt);
         if (venc == null) {
-            tilVencimiento.setError("Fecha no válida (dd/mm/aaaa)");
-            edtVencimiento.requestFocus();
+            tilVencimiento.setError("Elija la fecha de vencimiento");
+            edtVencimiento.performClick();
             Aviso.error(this);
             estado("Revise la fecha de vencimiento", 2);
             return;
@@ -483,8 +588,22 @@ public class InventarioActivity extends AppCompatActivity {
             return;
         }
 
+        if (codigo.isEmpty() && !sinCodigoConfirmado) {
+            Aviso.alerta(this);
+            new AlertDialog.Builder(this)
+                    .setTitle("Producto sin código")
+                    .setMessage("La etiqueta no trae código de artículo.\n\n¿Guardar sin código? (también puede escribirlo en el campo Código)")
+                    .setPositiveButton("Guardar sin código", (x, w) -> guardar(true))
+                    .setNegativeButton("Escribir código", (x, w) -> {
+                        edtCodigo.requestFocus();
+                        teclado(edtCodigo, true);
+                    })
+                    .show();
+            return;
+        }
+
         Listas.validar(this, repo, DbHelper.CAT_PRESENTACION, presTxt, pres -> {
-            Item dup = repo.duplicado(sesionId, codigo, lote, venc, -1);
+            Item dup = repo.duplicado(sesionId, codigo, edtDescripcion.getText().toString().trim(), lote, venc, -1);
             if (dup != null) {
                 manejarDuplicado(dup, cantidad);
                 return;
@@ -505,6 +624,8 @@ public class InventarioActivity extends AppCompatActivity {
                 it.inicial = actual.inicial;
                 it.bodegaQr = actual.bodega;
                 it.qrRaw = actual.raw;
+            } else if (barraActual != null) {
+                it.qrRaw = barraActual;
             }
             try {
                 repo.insertar(it);
@@ -535,6 +656,7 @@ public class InventarioActivity extends AppCompatActivity {
 
     private void limpiar() {
         actual = null;
+        barraActual = null;
         edtCodigo.setText("");
         edtDescripcion.setText("");
         edtLote.setText("");
@@ -575,32 +697,14 @@ public class InventarioActivity extends AppCompatActivity {
 
     // ------------------------------------------------------------------ Ingreso manual / OCR
 
+    /** Ingreso manual: directo a llenar el formulario a mano. */
     private void ingresoManual() {
-        EditText e = new EditText(this);
-        e.setHint("Pegue o escriba el texto del QR");
-        e.setMinLines(3);
-        int pad = (int) (20 * getResources().getDisplayMetrics().density);
-        LinearLayout box = new LinearLayout(this);
-        box.setPadding(pad, pad / 2, pad, 0);
-        box.addView(e, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT));
-        dialogo = new AlertDialog.Builder(this)
-                .setTitle("Ingreso manual")
-                .setMessage("Si la etiqueta no se puede leer, escriba los datos separados por \";\" o "
-                        + "cierre esta ventana y llene los campos directamente en el formulario.")
-                .setView(box)
-                .setPositiveButton("Cargar", (d, w) -> {
-                    String t = e.getText().toString();
-                    dialogo = null;
-                    if (!t.trim().isEmpty()) procesarLectura(t);
-                })
-                .setNegativeButton("Llenar a mano", (d, w) -> {
-                    limpiar();
-                    edtCodigo.requestFocus();
-                    teclado(edtCodigo, true);
-                    estado("Ingrese los datos del producto a mano", 0);
-                })
-                .show();
+        siNoHayPendiente(() -> {
+            limpiar();
+            edtCodigo.requestFocus();
+            teclado(edtCodigo, true);
+            estado("Ingrese los datos del producto a mano", 0);
+        });
     }
 
     private void abrirOcr(ActivityResultLauncher<Intent> l) {

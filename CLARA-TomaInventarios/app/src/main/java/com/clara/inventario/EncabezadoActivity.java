@@ -1,5 +1,6 @@
 package com.clara.inventario;
 
+import com.clara.inventario.ui.BaseActivity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputFilter;
@@ -8,7 +9,6 @@ import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import com.clara.inventario.db.DbHelper;
 import com.clara.inventario.db.Repo;
@@ -21,7 +21,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.util.Locale;
 
 /** Encabezado de la toma: bodega, usuario responsable, laboratorio, fecha/hora. */
-public class EncabezadoActivity extends AppCompatActivity {
+public class EncabezadoActivity extends BaseActivity {
 
     public static final String EXTRA_SESION = "sesion_id"; // si viene, se edita el encabezado
 
