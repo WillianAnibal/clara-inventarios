@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:text="Datos del encabezado"
+            android:textColor="@color/negro"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView style="@style/Clara.Etiqueta" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Bodega" />
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilBodega"
+            style="@style/Clara.CampoLista"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="14dp"
+            android:hint="Escriba o elija la bodega">
+            <com.clara.inventario.ui.CampoLista
+                android:id="@+id/edtBodega"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapCharacters|textNoSuggestions"
+                android:imeOptions="actionNext"
+                android:textSize="@dimen/texto_campo" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView style="@style/Clara.Etiqueta" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Usuario responsable" />
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilUsuario"
+            style="@style/Clara.CampoLista"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="14dp"
+            android:hint="Escriba o elija el usuario">
+            <com.clara.inventario.ui.CampoLista
+                android:id="@+id/edtUsuario"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapCharacters|textNoSuggestions"
+                android:imeOptions="actionNext"
+                android:textSize="@dimen/texto_campo" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView style="@style/Clara.Etiqueta" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Laboratorio" />
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilLaboratorio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="14dp"
+            android:hint="Ingrese el laboratorio (letras y números)">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtLaboratorio"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapCharacters|textNoSuggestions"
+                android:imeOptions="actionDone"
+                android:maxLength="40"
+                android:textSize="@dimen/texto_campo" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView style="@style/Clara.Etiqueta" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Fecha y hora" />
+        <TextView
+            android:id="@+id/txtFechas"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/banda"
+            android:padding="12dp"
+            android:textColor="@color/verde_oscuro"
+            android:textSize="16sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnIniciar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Iniciar toma" />
+    </LinearLayout>
+</ScrollView>

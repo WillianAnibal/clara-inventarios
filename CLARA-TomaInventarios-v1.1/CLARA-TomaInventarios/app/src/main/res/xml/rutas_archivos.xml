@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path name="exportados" path="exportados/" />
+    <external-files-path name="respaldos" path="respaldos/" />
+    <files-path name="respaldos_int" path="respaldos/" />
+</paths>
